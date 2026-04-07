@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy 19th Birthday! 🎂</title>
+ 
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet"/>
+ 
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush:   '#f9d0d8',
+            rose:    '#f4a7b9',
+            gold:    '#d4a853',
+            goldhov: '#c8973d',
+            cream:   '#fff8f0',
+            petal:   '#fce4ec',
+            lavender: '#e6d5f0',
+            purple:  '#b19cd9',
+            mauve:   '#d8bfd8',
+          },
+          fontFamily: {
+            cursive: ['Dancing Script', 'cursive'],
+            serif:   ['Cormorant Garamond', 'serif'],
+            display: ['Cinzel', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+ 
+  <style>
+    /* ── CSS variables ── */
+    :root {
+      --gold:    #d4a853;
+      --blush:   #f9d0d8;
+      --rose:    #f4a7b9;
+      --cream:   #fff8f0;
+      --smoke:   rgba(200,200,210,0.85);
+      --purple:  #b19cd9;
+      --lavender: #e6d5f0;
+      --mauve:   #d8bfd8;
+    }
+ 
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: linear-gradient(160deg, #faf5ff 0%, #f5e6ff 25%, #ffe6f0 50%, #fff5eb 100%);
+      min-height: 100vh;
+      font-family: 'Cormorant Garamond', serif;
+    }
+ 
+    /* ── Canvas background ── */
+    #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+ 
+    /* ── Scrollable content above canvas ── */
+    #app { position: relative; z-index: 1; }
+ 
+    /* ════════════════════════════════
+       CAKE  –  Enhanced 3-D rendering
+    ════════════════════════════════ */
+    .cake-scene {
+      perspective: 1200px;
+      width: 300px;
+      height: 350px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+ 
+    .cake-3d {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: rotateCake 18s linear infinite;
+      position: relative;
+      filter: drop-shadow(0 20px 50px rgba(177,156,217,.3));
+    }
+    @keyframes rotateCake { 
+      to { transform: rotateY(360deg) rotateX(5deg); } 
+    }
+ 
+    /* ── Tiers (top / mid / base) ── */
+    .tier {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      box-shadow: 
+        0 15px 40px rgba(180,80,120,.3),
+        inset -8px -8px 20px rgba(0,0,0,.1);
+    }
+ 
+    /* Base tier */
+    .tier-base {
+      width: 260px; height: 100px;
+      bottom: 0;
+      background: linear-gradient(
+        180deg,
+        #f9c8d8 0%,
+        #f0aabb 35%,
+        #e8899e 60%,
+        #d97aa0 100%
+      );
+      border-radius: 50% 50% 45% 45% / 25px 25px 12px 12px;
+      box-shadow: 
+        0 20px 50px rgba(217,122,160,.35),
+        inset -12px -8px 25px rgba(150,60,100,.15),
+        inset 8px 8px 15px rgba(255,255,255,.4);
+    }
+    /* Frosting dots on base */
+    .tier-base::after {
+      content: '● ● ● ● ● ● ● ● ● ● ● ●';
+      position: absolute; top: 10px; left: 0; right: 0;
+      text-align: center; color: rgba(255,255,255,.6);
+      font-size: 10px; letter-spacing: 6px;
+      text-shadow: 0 2px 4px rgba(0,0,0,.1);
+    }
+ 
+    /* Mid tier */
+    .tier-mid {
+      width: 200px; height: 85px;
+      bottom: 95px;
+      background: linear-gradient(
+        180deg,
+        #fde0ea 0%,
+        #f7b8cc 40%,
+        #f09ab9 65%,
+        #e896b6 100%
+      );
+      border-radius: 50% 50% 45% 45% / 25px 25px 12px 12px;
+      box-shadow: 
+        0 15px 40px rgba(230,80,120,.25),
+        inset -10px -6px 20px rgba(150,60,100,.12),
+        inset 6px 6px 12px rgba(255,255,255,.35);
+    }
+ 
+    /* Top tier */
+    .tier-top {
+      width: 140px; height: 75px;
+      bottom: 172px;
+      background: linear-gradient(
+        180deg,
+        #fff0f8 0%,
+        #fcd6e8 45%,
+        #f4a8ca 70%,
+        #f09bc6 100%
+      );
+      border-radius: 50% 50% 45% 45% / 25px 25px 12px 12px;
+      box-shadow: 
+        0 12px 35px rgba(220,100,150,.25),
+        inset -8px -5px 18px rgba(150,60,100,.1),
+        inset 5px 5px 10px rgba(255,255,255,.4);
+    }
+ 
+    /* Gold drip on mid and base */
+    .drip {
+      position: absolute;
+      bottom: -10px; left: 50%;
+      transform: translateX(-50%);
+      width: 95%; height: 16px;
+      background: repeating-linear-gradient(90deg,
+        var(--gold) 0px, var(--gold) 14px, 
+        rgba(212,168,83,.7) 14px, rgba(212,168,83,.7) 28px);
+      border-radius: 0 0 8px 8px;
+      opacity: .85;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,.1);
+    }
+ 
+    /* Name plate on top tier */
+    .name-plate {
+      position: absolute;
+      bottom: 260px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.4rem;
+      color: var(--gold);
+      text-shadow: 
+        0 0 12px rgba(212,168,83,.8),
+        0 2px 4px rgba(0,0,0,.2);
+      white-space: nowrap;
+      z-index: 5;
+      font-weight: 700;
+    }
+ 
+    /* ── Candle ── */
+    .candle-wrap {
+      position: absolute;
+      bottom: 245px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+ 
+    /* Flame */
+    .flame {
+      width: 20px; height: 38px;
+      background: radial-gradient(ellipse at 50% 80%,
+        #fff 0%, #ffe066 25%, #ff9d2f 50%, #ff4500 72%, transparent 100%);
+      border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
+      box-shadow: 
+        0 0 20px 6px rgba(255,120,0,.5),
+        0 0 45px 12px rgba(255,180,0,.25);
+      animation: flicker 0.18s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+      transition: opacity .6s;
+    }
+    @keyframes flicker {
+      0%   { transform: scaleX(1)   scaleY(1)   rotate(-2deg); opacity: 1; }
+      33%  { transform: scaleX(.88) scaleY(1.06) rotate(2deg);  opacity: .95; }
+      66%  { transform: scaleX(1.06) scaleY(.94) rotate(-1deg); opacity: .92; }
+      100% { transform: scaleX(.92) scaleY(1.08) rotate(3deg);  opacity: 1; }
+    }
+    .flame.out { opacity: 0 !important; animation: none; }
+ 
+    /* Smoke */
+    .smoke {
+      position: absolute;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px; height: 50px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .smoke.rising {
+      animation: smokeRise 2s ease-out forwards;
+    }
+    @keyframes smokeRise {
+      0%   { opacity: 0;   transform: translateX(-50%) translateY(0)   scaleX(1); }
+      20%  { opacity: .7; }
+      80%  { opacity: .4;  transform: translateX(-50%) translateY(-50px) scaleX(2.8); }
+      100% { opacity: 0;   transform: translateX(-50%) translateY(-70px) scaleX(3.5); }
+    }
+ 
+    /* Candle body */
+    .candle-body {
+      width: 24px; height: 70px;
+      background: linear-gradient(180deg, #fff8e1 0%, #ffe082 50%, #ffd54f 100%);
+      border-radius: 4px 4px 2px 2px;
+      box-shadow: 
+        inset -5px 0 10px rgba(0,0,0,.12),
+        2px 2px 8px rgba(0,0,0,.15);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .candle-body::before {
+      content: ''; position: absolute; top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 5px; height: 12px;
+      background: #333; border-radius: 2px;
+    }
+    .candle-number {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,.5);
+      position: relative; z-index: 2;
+    }
+    .candle-base-ring {
+      width: 32px; height: 10px;
+      background: linear-gradient(180deg, #f8bbd0 0%, #ec407a 100%);
+      border-radius: 50%;
+      box-shadow: 0 4px 8px rgba(0,0,0,.15);
+    }
+ 
+    /* Decorative stars/sparkles on cake */
+    .sparkle {
+      position: absolute;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+      animation: twinkle 1.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 6px rgba(212,168,83,.6));
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(.7); }
+    }
+ 
+    /* ════════════════════════════════
+       MODAL - Photo Gallery
+    ════════════════════════════════ */
+    #modal-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(100, 30, 80, 0.55);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .4s;
+      overflow-y: auto;
+    }
+    #modal-overlay.open { opacity: 1; pointer-events: all; }
+ 
+    #modal {
+      background: linear-gradient(135deg, #fff8f0 0%, #fce4ec 50%, #f0e6ff 100%);
+      border: 2px solid rgba(212,168,83,.4);
+      border-radius: 28px;
+      max-width: 900px;
+      width: 94vw;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 3rem 2.5rem 2.5rem;
+      transform: translateY(50px) scale(.95);
+      transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+      box-shadow: 0 30px 90px rgba(177,156,217,.35);
+      position: relative;
+      margin: auto;
+    }
+    #modal-overlay.open #modal {
+      transform: translateY(0) scale(1);
+    }
+ 
+    /* Photo grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+      margin-top: 2rem;
+      margin-bottom: 2rem;
+    }
+    .photo-item {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid rgba(212,168,83,.3);
+      background: linear-gradient(135deg, #f9d0d8, #e6d5f0);
+      position: relative;
+      cursor: pointer;
+      transition: transform .3s, box-shadow .3s, filter .3s;
+      box-shadow: 0 8px 25px rgba(177,156,217,.2);
+    }
+    .photo-item:hover { 
+      transform: scale(1.08) rotateY(10deg);
+      box-shadow: 0 15px 40px rgba(220,100,150,.3);
+      filter: brightness(1.1);
+    }
+    .photo-item img { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+      display: block;
+    }
+ 
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.85);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+    .lightbox.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .lightbox-content {
+      position: relative;
+      max-width: 90vw;
+      max-height: 90vh;
+    }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgba(255,255,255,.2);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -35px;
+      right: 0;
+      color: white;
+      font-size: 2.5rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: transform .2s;
+    }
+    .lightbox-close:hover { transform: scale(1.2); }
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      background: rgba(0,0,0,.4);
+      border: none;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background .2s;
+      z-index: 10;
+    }
+    .lightbox-nav:hover { background: rgba(0,0,0,.7); }
+    .lightbox-prev { left: -70px; }
+    .lightbox-next { right: -70px; }
+ 
+    /* Message Section */
+    .message-section {
+      background: linear-gradient(135deg, rgba(230,213,240,.6), rgba(249,208,216,.4));
+      border: 2px dashed rgba(212,168,83,.3);
+      border-radius: 20px;
+      padding: 2.5rem;
+      margin-top: 2rem;
+      box-shadow: inset 0 4px 15px rgba(177,156,217,.1);
+    }
+    .message-section h3 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      text-shadow: 0 0 10px rgba(212,168,83,.4);
+    }
+    .message-text {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: #7a3060;
+      text-align: center;
+      font-style: italic;
+      max-width: 700px;
+      margin: 0 auto;
+      letter-spacing: .5px;
+    }
+    .message-signature {
+      text-align: center;
+      margin-top: 2rem;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.5rem;
+      color: var(--rose);
+    }
+ 
+    /* ── Gold divider ── */
+    .gold-divider {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 1.5rem 0;
+    }
+ 
+    /* ── Confetti burst ── */
+    .confetti-piece {
+      position: fixed;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 200;
+      animation: confettiFall var(--dur) ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(720deg) scale(0); opacity: 0; }
+    }
+ 
+    /* ── Buttons ── */
+    .btn-gold {
+      background: linear-gradient(135deg, #d4a853, #c8973d, #e8bf6a);
+      color: #fff;
+      font-family: 'Cinzel', serif;
+      font-size: .9rem;
+      letter-spacing: .12em;
+      border: none;
+      border-radius: 50px;
+      padding: .85rem 2.5rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(212,168,83,.4);
+      transition: transform .25s, box-shadow .25s, background .25s;
+      font-weight: 600;
+    }
+    .btn-gold:hover { 
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(212,168,83,.5);
+      background: linear-gradient(135deg, #e8bf6a, #d4a853, #c8973d);
+    }
+    .btn-gold:active { transform: translateY(-1px); }
+ 
+    /* Scroll bar styling */
+    #modal::-webkit-scrollbar { width: 8px; }
+    #modal::-webkit-scrollbar-track { background: rgba(177,156,217,.1); border-radius: 4px; }
+    #modal::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, var(--rose), var(--purple)); border-radius: 4px; }
+ 
+    /* ── Header glow text ── */
+    .glow-text {
+      text-shadow:
+        0 0 25px rgba(212,168,83,.6),
+        0 0 50px rgba(212,168,83,.35);
+    }
+ 
+    /* Floating petals */
+    .petal-float {
+      position: fixed;
+      font-size: 1.6rem;
+      animation: petalDrift linear infinite;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .65;
+    }
+    @keyframes petalDrift {
+      0%   { transform: translateY(-30px) rotate(0deg) translateX(0); opacity: 0; }
+      10%  { opacity: .65; }
+      90%  { opacity: .5; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(50px); opacity: 0; }
+    }
+ 
+    /* Blowout message */
+    #blowoutMsg {
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+ 
+    /* Responsive tweaks */
+    @media (max-width: 480px) {
+      .cake-scene { width: 240px; height: 300px; }
+      .tier-base  { width: 210px; height: 85px; }
+      .tier-mid   { width: 160px; height: 72px; bottom: 80px; }
+      .tier-top   { width: 110px; height: 65px; bottom: 145px; }
+      .name-plate { bottom: 220px; font-size: 1.1rem; }
+      .candle-wrap { bottom: 215px; }
+      .photo-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+      .message-section { padding: 1.5rem; }
+      .message-text { font-size: 1rem; }
+    }
+  </style>
+</head>
+ 
+<body>
+ 
+<!-- ─── Background canvas (confetti) ─── -->
+<canvas id="bgCanvas"></canvas>
+ 
+<!-- ════════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════ -->
+<div id="app" class="flex flex-col min-h-screen">
+ 
+  <!-- ── Header ── -->
+  <header class="text-center pt-12 pb-8 px-4">
+    <p class="font-display text-xs tracking-widest uppercase mb-3" style="color:#b19cd9; letter-spacing:.3em;">✦ A Celebration of You ✦</p>
+    <h1 class="font-cursive glow-text text-6xl md:text-8xl mb-4" style="color:var(--gold);">Happy 19th Birthday!</h1>
+    <p class="font-serif italic text-2xl md:text-3xl" style="color:#d8689b;">
+      To my most favorite person 💜
+    </p>
+    <div class="gold-divider mt-8" style="max-width:400px; margin-inline:auto;"></div>
+  </header>
+ 
+  <!-- ── Cake hero ── -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 pb-12">
+ 
+    <!-- 3-D Cake -->
+    <div class="cake-scene cursor-pointer select-none" id="cakeScene" title="Click to blow out candles">
+ 
+      <div class="cake-3d" id="cake3d">
+ 
+        <!-- Base tier -->
+        <div class="tier tier-base">
+          <div class="drip"></div>
+        </div>
+ 
+        <!-- Mid tier -->
+        <div class="tier tier-mid">
+          <div class="drip"></div>
+        </div>
+ 
+        <!-- Top tier -->
+        <div class="tier tier-top"></div>
+ 
+        <!-- Sparkles on cake -->
+        <div class="sparkle" style="bottom:180px;left:35%;animation-delay:.1s;"></div>
+        <div class="sparkle" style="bottom:120px;left:20%;animation-delay:.5s;"></div>
+        <div class="sparkle" style="bottom:120px;left:75%;animation-delay:.9s;"></div>
+        <div class="sparkle" style="bottom:50px; left:18%;animation-delay:.3s;"></div>
+        <div class="sparkle" style="bottom:50px; left:78%;animation-delay:.7s;"></div>
+      </div>
+ 
+      <!-- Name plate -->
+      <div class="name-plate">
+        ✨ Her Name ✨
+      </div>
+ 
+      <!-- Candle -->
+      <div class="candle-wrap" id="candleWrap">
+        <div class="smoke" id="smoke" style="background:radial-gradient(ellipse,var(--smoke),transparent);"></div>
+        <div class="flame" id="flame"></div>
+        <div class="candle-body">
+          <span class="candle-number">19</span>
+        </div>
+        <div class="candle-base-ring"></div>
+      </div>
+    </div>
+ 
+    <!-- CTA Button -->
+    <button class="btn-gold mt-12" id="openModalBtn">
+      📸 View Our Memories 📸
+    </button>
+ 
+    <!-- Blowout message -->
+    <p class="font-serif italic text-center mt-8 text-xl" id="blowoutMsg" style="color:#d8689b; max-width:380px;">
+      Make a wish, my Friend... 🌟💜
+    </p>
+ 
+  </main>
+ 
+  <!-- ── Footer ── -->
+  <footer class="text-center pb-8 pt-4 px-4">
+    <div class="gold-divider" style="max-width:350px; margin-inline:auto;"></div>
+    <p class="font-serif italic mt-6" style="color:#d8689b; font-size:1.1rem;">
+      Made with <span style="color:#e05080; font-size:1.3rem;">💜</span> for someone so special
+    </p>
+    <p class="text-sm mt-2" style="color:rgba(192,96,128,.6);">— Your favorite person</p>
+  </footer>
+ 
+</div>
+ 
+<!-- ════════════════════════════════════════
+     MODAL - PHOTO GALLERY
+════════════════════════════════════════ -->
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-label="Birthday memories">
+  <div id="modal">
+    <!-- Close button -->
+    <button id="closeModal" aria-label="Close"
+      class="absolute top-4 right-6 text-3xl leading-none transition-transform hover:scale-125"
+      style="color:var(--gold); background:none; border:none; cursor:pointer; font-family:serif;">
+      &times;
+    </button>
+ 
+    <!-- Modal header -->
+    <h2 class="font-cursive text-5xl md:text-6xl text-center glow-text mb-2" style="color:var(--gold);">
+      Our Beautiful Memories 🌸
+    </h2>
+    <p class="font-display text-xs tracking-widest text-center mb-6 uppercase" style="color:#d8689b; letter-spacing:.2em;">
+      Moments.....
+    </p>
+ 
+    <div class="gold-divider"></div>
+ 
+    <!-- ✏️  PHOTO GALLERY ── -->
+    <h3 class="font-display text-center text-sm tracking-widest uppercase my-4" style="color:#d8689b; letter-spacing:.2em;">
+      📸 Click any photo to enlarge 📸
+    </h3>
+ 
+    <div class="photo-grid" id="photoGrid">
+      <!-- Replace these with actual photos -->
+      <div class="photo-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=300&h=300&fit=crop" alt="Memory 1" loading="lazy"/>
+      </div>
+      <div class="photo-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1516726817505-f5cc8c583408?w=300&h=300&fit=crop" alt="Memory 2" loading="lazy"/>
+      </div>
+      <div class="photo-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1517457373614-b7152f800fd1?w=300&h=300&fit=crop" alt="Memory 3" loading="lazy"/>
+      </div>
+      <div class="photo-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1516585318897-c1a1ffe3a059?w=300&h=300&fit=crop" alt="Memory 4" loading="lazy"/>
+      </div>
+      <div class="photo-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1516689178068-6d0b3f1b912f?w=300&h=300&fit=crop" alt="Memory 5" loading="lazy"/>
+      </div>
+      <div class="photo-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1516744712202-4e521008e5fb?w=300&h=300&fit=crop" alt="Memory 6" loading="lazy"/>
+      </div>
+    </div>
+ 
+    <div class="gold-divider"></div>
+ 
+    <!-- ✏️  PERSONAL MESSAGE ── -->
+    <div class="message-section">
+      <h3>💌 A Message From Me 💌</h3>
+      <div class="message-text">
+        <p>
+          My dearest, on this special day, I wanted to take a moment to tell you what you mean to me.
+        </p>
+        <p class="mt-4">
+          You are the light that brightens my darkest days. Your smile is contagious, your laugh is music to my ears, and your presence makes everything better. In the 19 years you've been in this world, you've touched so many hearts – but none more than mine.
+        </p>
+        <p class="mt-4">
+          I'm in awe of your strength, your kindness, your beauty inside and out. Every moment with you is a treasure I hold close to my heart. You make me want to be a better person, and I'm so grateful for every memory we've shared.
+        </p>
+        <p class="mt-4">
+          As you turn 19 today, I want you to know that I believe in you completely. May this year bring you endless joy, amazing adventures, and the realization that you are truly extraordinary. You deserve all the happiness in the world.
+        </p>
+        <p class="mt-4">
+          Thank you for being the most wonderful person in my life. I love you more than words can express.
+        </p>
+        <div class="message-signature">
+          Forever yours 💜✨
+        </div>
+      </div>
+    </div>
+ 
+    <div class="text-center mt-8 pb-4">
+      <button class="btn-gold" id="closeModal2">Close 🌸</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ════════════════════════════════════════
+     LIGHTBOX
+════════════════════════════════════════ -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <button class="lightbox-nav lightbox-prev" onclick="prevPhoto()">‹</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt=""/>
+    <button class="lightbox-nav lightbox-next" onclick="nextPhoto()">›</button>
+  </div>
+</div>
+ 
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ─── 1. Canvas: floating confetti ─── */
+(function () {
+  const canvas = document.getElementById('bgCanvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, particles = [];
+ 
+  const COLORS = ['#f9d0d8','#f4a7b9','#d4a853','#fce4ec','#e6d5f0','#d8bfd8','#b19cd9','#ffe0b2'];
+ 
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+ 
+  function createParticle(burst) {
+    const cx = burst ? burst.x : Math.random() * W;
+    const cy = burst ? burst.y : -20;
+    const angle = burst
+      ? (Math.random() * Math.PI * 2)
+      : (Math.PI / 2 + (Math.random() - .5) * .4);
+    const speed = burst ? (Math.random() * 7 + 2.5) : (Math.random() * 1.2 + .3);
+    return {
+      x: cx, y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed + (burst ? 0 : .5),
+      r: Math.random() * 6 + 3,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      shape: Math.random() > .5 ? 'circle' : 'rect',
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - .5) * .12,
+      alpha: 1,
+      life: burst ? 1 : (Math.random() * 0.6 + 0.4),
+      decay: burst ? (Math.random() * .014 + .009) : 0,
+      gravity: burst ? .14 : 0,
+      isBurst: !!burst,
+    };
+  }
+ 
+  /* Seed background particles */
+  for (let i = 0; i < 70; i++) {
+    const p = createParticle();
+    p.y = Math.random() * H;
+    particles.push(p);
+  }
+ 
+  function drawParticle(p) {
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    if (p.shape === 'circle') {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+    }
+    ctx.restore();
+  }
+ 
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    if (Math.random() < .3) particles.push(createParticle());
+ 
+    particles = particles.filter(p => {
+      p.x  += p.vx;
+      p.y  += p.vy + (p.gravity || 0);
+      p.rot += p.rotSpeed;
+      if (p.isBurst) {
+        p.vy += p.gravity;
+        p.alpha -= p.decay;
+        return p.alpha > 0;
+      } else {
+        return p.y < H + 20;
+      }
+    });
+ 
+    particles.forEach(drawParticle);
+    requestAnimationFrame(loop);
+  }
+ 
+  window.addEventListener('resize', resize);
+  resize();
+  loop();
+ 
+  window.confettiBurst = function (x, y, count = 100) {
+    for (let i = 0; i < count; i++) {
+      particles.push(createParticle({ x, y }));
+    }
+  };
+})();
+ 
+/* ─── 2. Floating petal emojis ─── */
+(function () {
+  const petals = ['🌸','🌺','💜','💕','🌹','✨','🦋'];
+  function spawnPetal() {
+    const el = document.createElement('div');
+    el.className = 'petal-float';
+    el.textContent = petals[Math.floor(Math.random() * petals.length)];
+    el.style.left   = Math.random() * 100 + 'vw';
+    el.style.top    = '-40px';
+    const dur = (Math.random() * 14 + 12) + 's';
+    el.style.setProperty('--dur', dur);
+    el.style.animationDuration = dur;
+    el.style.animationDelay = (Math.random() * 5) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), parseFloat(dur) * 1000 + 5000);
+  }
+  for (let i = 0; i < 15; i++) spawnPetal();
+  setInterval(spawnPetal, 4000);
+})();
+ 
+/* ─── 3. Candle blowout after 5 seconds ─── */
+(function () {
+  const flame       = document.getElementById('flame');
+  const smoke       = document.getElementById('smoke');
+  const blowoutMsg  = document.getElementById('blowoutMsg');
+  let blown = false;
+ 
+  function blowOut() {
+    if (blown) return;
+    blown = true;
+ 
+    flame.classList.add('out');
+    smoke.classList.add('rising');
+ 
+    /* Puff sound via Web Audio */
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ac = new AudioCtx();
+      const buf = ac.createBuffer(1, ac.sampleRate * .12, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++)
+        data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) * .15;
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const gain = ac.createGain();
+      gain.gain.value = .12;
+      src.connect(gain).connect(ac.destination);
+      src.start();
+    } catch(e) {}
+ 
+    const rect = document.getElementById('candleWrap').getBoundingClientRect();
+    window.confettiBurst(rect.left + rect.width / 2, rect.top, 120);
+ 
+    setTimeout(() => { blowoutMsg.style.opacity = '1'; }, 600);
+  }
+ 
+  setTimeout(blowOut, 5000);
+  window._blowOut = blowOut;
+})();
+ 
+/* ─── 4. Modal & Photo Gallery Logic ─── */
+let currentPhotoIndex = 0;
+let allPhotos = [];
+
+(function () {
+  const overlay     = document.getElementById('modal-overlay');
+  const openBtn     = document.getElementById('openModalBtn');
+  const cakeScene   = document.getElementById('cakeScene');
+  const closeBtn    = document.getElementById('closeModal');
+  const closeBtn2   = document.getElementById('closeModal2');
+  const photoGrid   = document.getElementById('photoGrid');
+ 
+  function openModal() {
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    allPhotos = Array.from(photoGrid.querySelectorAll('.photo-item img')).map(img => img.src);
+    window.confettiBurst(window.innerWidth / 2, window.innerHeight / 2, 140);
+  }
+ 
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+ 
+  openBtn.addEventListener('click', openModal);
+  cakeScene.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  closeBtn2.addEventListener('click', closeModal);
+ 
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+ 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+  });
+})();
+ 
+/* ─── 5. Lightbox Functions ─── */
+function openLightbox(photoItem) {
+  const img = photoItem.querySelector('img');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  
+  lightboxImg.src = img.src;
+  lightbox.classList.add('active');
+  currentPhotoIndex = allPhotos.indexOf(img.src);
+}
+ 
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+}
+ 
+function prevPhoto() {
+  currentPhotoIndex = (currentPhotoIndex - 1 + allPhotos.length) % allPhotos.length;
+  document.getElementById('lightboxImg').src = allPhotos[currentPhotoIndex];
+}
+ 
+function nextPhoto() {
+  currentPhotoIndex = (currentPhotoIndex + 1) % allPhotos.length;
+  document.getElementById('lightboxImg').src = allPhotos[currentPhotoIndex];
+}
+ 
+document.getElementById('lightbox').addEventListener('click', (e) => {
+  if (e.target.id === 'lightbox') closeLightbox();
+});
+ 
+document.addEventListener('keydown', (e) => {
+  const lightbox = document.getElementById('lightbox');
+  if (lightbox.classList.contains('active')) {
+    if (e.key === 'ArrowLeft') prevPhoto();
+    if (e.key === 'ArrowRight') nextPhoto();
+    if (e.key === 'Escape') closeLightbox();
+  }
+});
+</script>
+
+</body>
+</html>
